@@ -7,8 +7,6 @@ services:
     region: frankfurt
     healthCheckPath: /api/v1/health
     envVars:
-      - key: DATABASE_URL
-        sync: false
       - key: EASY_JWT_SECRET
         generateValue: true
       - key: EASY_DEMO_OTP
@@ -19,6 +17,12 @@ services:
         value: "true"
       - key: EASY_CORS_ORIGINS
         value: https://easy-exchange-web.onrender.com
+      - key: SPRING_DATASOURCE_URL
+        value: jdbc:h2:file:/tmp/easyexchange;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+      - key: SPRING_DATASOURCE_USERNAME
+        value: sa
+      - key: SPRING_DATASOURCE_PASSWORD
+        value: ""
       - key: SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE
         value: "5"
 
@@ -37,3 +41,8 @@ services:
       - type: rewrite
         source: /*
         destination: /index.html
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+
