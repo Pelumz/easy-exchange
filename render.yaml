@@ -1,0 +1,39 @@
+services:
+  - type: web
+    name: easy-exchange-api
+    runtime: docker
+    rootDir: api
+    plan: free
+    region: frankfurt
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: EASY_JWT_SECRET
+        generateValue: true
+      - key: EASY_DEMO_OTP
+        value: "246810"
+      - key: EASY_COLLECT_OTP
+        value: "123456"
+      - key: EASY_SEED_DEMO_DATA
+        value: "true"
+      - key: EASY_CORS_ORIGINS
+        value: https://easy-exchange-web.onrender.com
+      - key: SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE
+        value: "5"
+
+  - type: web
+    name: easy-exchange-web
+    runtime: static
+    rootDir: web
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_BASE
+        value: https://easy-exchange-api.onrender.com
+      - key: NODE_VERSION
+        value: "20.19.5"
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
